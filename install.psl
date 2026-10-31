@@ -1,0 +1,16 @@
+# install.ps1 —— 一行搞定
+
+$repo = Split-Path -Parent $MyInvocation.MyCommand.Path
+$target = Join-Path $repo "cglt.py"
+if (-not (Test-Path $target)) { Write-Host "❌ 请在仓库根目录运行" -ForegroundColor Red; exit 1 }
+
+$py = (Get-Command python -ErrorAction SilentlyContinue).Source
+if (-not $py) { $py = (Get-Command py -ErrorAction SilentlyContinue).Source }
+if (-not $py) { Write-Host "❌ 需要 Python，请先安装 https://www.python.org/downloads/" -ForegroundColor Red; exit 1 }
+
+if (-not (Test-Path $PROFILE)) { New-Item -ItemType File -Path $PROFILE -Force | Out-Null }
+$line = "function cglt { & '$py' '$target' @args }"
+if (-not (Get-Content $PROFILE -ErrorAction SilentlyContinue | Select-String -SimpleMatch $line)) {
+    Add-Content $PROFILE "`n# cglt`n$line"
+}
+Write-Host "✅ 装好了！执行：. `$PROFILE   然后敲：cglt" -ForegroundColor Green
